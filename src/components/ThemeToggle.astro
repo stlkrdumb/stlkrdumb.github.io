@@ -16,11 +16,9 @@
     const moonIcon = document.getElementById('moon-icon');
     
     // Check for saved theme preference or default to 'light'
-    const getTheme = () => {
-      if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-        return localStorage.getItem('theme');
-      }
-      return 'light';
+    const getTheme = (): string => {
+      const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('theme') : null;
+      return stored === 'dark' || stored === 'light' ? stored : 'light';
     };
     
     const setTheme = (theme: string) => {
@@ -45,8 +43,9 @@
       const newTheme = currentTheme === 'light' ? 'dark' : 'light';
       setTheme(newTheme);
       // Apply dark styles to mermaid SVGs when switching to dark mode
-      if (newTheme === 'dark' && typeof window.applyMermaidDarkStyles === 'function') {
-        window.applyMermaidDarkStyles();
+      const applyMermaid = (window as Window & { applyMermaidDarkStyles?: () => void }).applyMermaidDarkStyles;
+      if (newTheme === 'dark' && typeof applyMermaid === 'function') {
+        applyMermaid();
       }
     });
   });

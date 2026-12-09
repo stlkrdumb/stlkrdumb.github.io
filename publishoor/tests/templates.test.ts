@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { generateBlogPost } from '../src/templates/blog-template';
-import { generatePortfolioProject } from '../src/templates/portfolio-template';
+import { generateBlogPost } from '../src/templates/blog-template.js';
+import { generatePortfolioProject } from '../src/templates/portfolio-template.js';
 
 describe('generateBlogPost', () => {
   it('generates valid frontmatter and content', () => {

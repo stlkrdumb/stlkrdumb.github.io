@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdirSync, rmSync } from 'fs';
 import { join } from 'path';
-import { ContentService } from '../src/services/content.service';
+import { ContentService } from '../src/services/content.service.js';
 
 describe('ContentService', () => {
   let service: ContentService;

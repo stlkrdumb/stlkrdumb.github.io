@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { slugify, generateUniqueFilename } from '../src/utils/slug';
+import { slugify, generateUniqueFilename } from '../src/utils/slug.js';
 
 describe('slugify', () => {
   it('converts title to slug', () => {

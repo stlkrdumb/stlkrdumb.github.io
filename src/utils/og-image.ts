@@ -81,8 +81,8 @@ export async function generateOgImage({ title, description = '', type = 'page' }
     ],
   });
 
-  const resvg = new Resvg(svg, { fitTo: { type: 'width', value: 1200 } });
-  return resvg.render();
+  const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } });
+  return resvg.render().asPng();
 }
 
 export async function getStaticPaths() {

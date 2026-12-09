@@ -14,7 +14,7 @@ import '../styles/global.css';
 import { extractHeadings } from '../utils/toc';
 import { getCollection } from 'astro:content';
 
-type Props = CollectionEntry<'blog'>['data'] & { slug?: string; rawContent?: string };
+type Props = CollectionEntry<'writing'>['data'] & { slug?: string; rawContent?: string };
 
 const { title, description, pubDate, updatedDate, heroImage, slug, rawContent } = Astro.props;
 
@@ -161,7 +161,7 @@ const articleSchema = {
         </div>
 
         <!-- Related Posts -->
-        <RelatedPosts posts={allPosts} currentSlug={slug} />
+        <RelatedPosts posts={allPosts} currentSlug={slug ?? ''} />
 
         <!-- End marker -->
         <div class="mt-20 pt-12 border-t border-border flex items-center justify-between">

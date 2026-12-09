@@ -1,7 +1,7 @@
 import { writeFileSync, readFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
-import { generateBlogPost, BlogPostData } from '../templates/blog-template.js';
-import { generatePortfolioProject, PortfolioProjectData } from '../templates/portfolio-template.js';
+import { generateBlogPost, type BlogPostData } from '../templates/blog-template.js';
+import { generatePortfolioProject, type PortfolioProjectData } from '../templates/portfolio-template.js';
 import { slugify, generateUniqueFilename } from '../utils/slug.js';
 
 export class ContentService {

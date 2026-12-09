@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 		props: post,
 	}));
 }
-type Props = CollectionEntry<'portfolio'>;
+type Props = CollectionEntry<'work'>;
 
 const post = Astro.props;
 const { Content } = await render(post);
