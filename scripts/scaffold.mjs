@@ -12,10 +12,39 @@ const rl = readline.createInterface({
   output: process.stdout
 });
 
+// Queue-based input: buffered piped lines are kept even between prompts,
+// so `printf ... | node scripts/scaffold.mjs blog` works reliably.
+const lineQueue = [];
+let pendingResolve = null;
+let stdinEnded = false;
+
+rl.on('line', (line) => {
+  if (pendingResolve) {
+    const resolve = pendingResolve;
+    pendingResolve = null;
+    resolve(line);
+  } else {
+    lineQueue.push(line);
+  }
+});
+rl.on('close', () => {
+  stdinEnded = true;
+  if (pendingResolve) {
+    const resolve = pendingResolve;
+    pendingResolve = null;
+    resolve('');
+  }
+});
+
 const ask = (query, defaultValue = '') => new Promise((resolve) => {
-  rl.question(query, (answer) => {
-    resolve(answer || defaultValue);
-  });
+  process.stdout.write(query);
+  if (lineQueue.length > 0) {
+    resolve(lineQueue.shift() || defaultValue);
+  } else if (stdinEnded) {
+    resolve(defaultValue);
+  } else {
+    pendingResolve = (answer) => resolve(answer || defaultValue);
+  }
 });
 
 async function scaffold() {
@@ -34,15 +63,14 @@ async function scaffold() {
 
   const title = await ask(`Enter ${type} title: `);
   const description = await ask(`Enter ${type} description: `);
-  const heroImage = await ask(`Enter hero image filename (e.g., cover.jpg): `, 'cover.jpg');
+  const heroImage = await ask(`Enter hero image path relative to this file (e.g., ../../assets/cover.jpg): `, '../../assets/cover.jpg');
+
+  if (!heroImage.trim()) {
+    console.error('\x1b[31mError: hero image path is required.\x1b[0m');
+    process.exit(1);
+  }
   
   let pubDate = new Date().toISOString().split('T')[0];
-  
-  let blogExtras = '';
-  if (type === 'blog') {
-    const readingTime = await ask('Enter reading time (e.g., ~5 min, press Enter to skip): ');
-    blogExtras = `readingTime: "${readingTime || 'N/A'}"\n`;
-  }
 
   let portfolioExtras = '';
   if (type === 'portfolio') {
@@ -53,7 +81,7 @@ async function scaffold() {
     }
   }
 
-  const folder = type === 'blog' ? 'blog' : 'portfolio';
+  const folder = type === 'blog' ? 'writing' : 'work';
   const fileName = `${title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-+|-+$/g, '')}.md`;
   const filePath = path.join(contentDir, folder, fileName);
 
@@ -61,8 +89,7 @@ async function scaffold() {
 title: "${title}"
 description: "${description}"
 pubDate: ${pubDate}
-heroImage: ./${heroImage}
-${blogExtras}
+heroImage: ${heroImage.trim()}
 ${portfolioExtras}
 ---
 
