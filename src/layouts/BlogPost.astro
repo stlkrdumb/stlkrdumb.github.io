@@ -21,7 +21,7 @@ const { title, description, pubDate, updatedDate, heroImage, slug, rawContent } 
 // Fetch all writing posts for related posts
 const allPosts = await getCollection('writing');
 
-const ogImageUrl = slug ? `/blog/${slug}/og-image.png` : '/og-default.png';
+const ogImageUrl = slug ? `/og/${slug}.png` : '/og-default.png';
 
 // Breadcrumbs for structured data
 const breadcrumbs = [

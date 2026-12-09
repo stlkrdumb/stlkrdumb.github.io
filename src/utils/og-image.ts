@@ -1,6 +1,5 @@
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { getCollection } from 'astro:content';
 import { SITE_AUTHOR } from '../consts';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -85,14 +84,3 @@ export async function generateOgImage({ title, description = '', type = 'page' }
   return resvg.render().asPng();
 }
 
-export async function getStaticPaths() {
-  const blogPosts = await getCollection('writing');
-  
-  return [
-    { params: { slug: '__default' } as any, props: { title: 'byrai', description: 'Writing at the intersection of code & thought.', type: 'page' as const } },
-    ...blogPosts.map((post) => ({
-      params: { slug: post.id } as any,
-      props: { title: post.data.title, description: post.data.description, type: 'blog' as const },
-    })),
-  ];
-}
