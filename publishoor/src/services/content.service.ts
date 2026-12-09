@@ -3,6 +3,7 @@ import { join } from 'path';
 import { generateBlogPost, type BlogPostData } from '../templates/blog-template.js';
 import { generatePortfolioProject, type PortfolioProjectData } from '../templates/portfolio-template.js';
 import { slugify, generateUniqueFilename } from '../utils/slug.js';
+import { splitFrontmatter, serializeDocument } from '../utils/frontmatter.js';
 
 export class ContentService {
   private basePath: string;
@@ -50,6 +51,43 @@ export class ContentService {
     return filepath;
   }
   
+  updateWriting(slug: string, updates: { title?: string; content?: string }): string {
+    const filepath = join(this.basePath, 'writing', `${slug}.md`);
+    if (!existsSync(filepath)) {
+      throw new Error(`Post not found: ${slug}`);
+    }
+    const { frontmatter, body } = splitFrontmatter(readFileSync(filepath, 'utf-8'));
+    if (updates.title !== undefined) {
+      this.setEntry(frontmatter, 'title', updates.title);
+    }
+    const newBody = updates.content !== undefined ? updates.content : body;
+    writeFileSync(filepath, serializeDocument(frontmatter, newBody), 'utf-8');
+    return filepath;
+  }
+
+  updateWork(slug: string, updates: { title?: string; content?: string }): string {
+    const filepath = join(this.basePath, 'work', `${slug}.md`);
+    if (!existsSync(filepath)) {
+      throw new Error(`Project not found: ${slug}`);
+    }
+    const { frontmatter, body } = splitFrontmatter(readFileSync(filepath, 'utf-8'));
+    if (updates.title !== undefined) {
+      this.setEntry(frontmatter, 'title', updates.title);
+    }
+    const newBody = updates.content !== undefined ? updates.content : body;
+    writeFileSync(filepath, serializeDocument(frontmatter, newBody), 'utf-8');
+    return filepath;
+  }
+
+  private setEntry(frontmatter: { entries: Array<{ key: string; value: string }> }, key: string, value: string): void {
+    const existing = frontmatter.entries.find(e => e.key === key);
+    if (existing) {
+      existing.value = value;
+    } else {
+      frontmatter.entries.push({ key, value });
+    }
+  }
+
   async listWriting(): Promise<Array<{title: string, slug: string, pubDate: string}>> {
     const writingDir = join(this.basePath, 'writing');
     if (!existsSync(writingDir)) return [];
@@ -57,11 +95,11 @@ export class ContentService {
     const files = readdirSync(writingDir).filter(f => f.endsWith('.md'));
     return files.map(file => {
       const content = readFileSync(join(writingDir, file), 'utf-8');
-      const titleMatch = content.match(/^title: "(.+)"$/m);
+      const titleMatch = content.match(/^title:\s*"?([^"\r\n]+)"?\s*$/m);
       const dateMatch = content.match(/^pubDate: (\d{4}-\d{2}-\d{2})/m);
       
       return {
-        title: titleMatch ? titleMatch[1] : 'Untitled',
+        title: titleMatch ? titleMatch[1].trim() : 'Untitled',
         slug: file.replace('.md', ''),
         pubDate: dateMatch ? dateMatch[1] : ''
       };
@@ -75,11 +113,11 @@ export class ContentService {
     const files = readdirSync(workDir).filter(f => f.endsWith('.md'));
     return files.map(file => {
       const content = readFileSync(join(workDir, file), 'utf-8');
-      const titleMatch = content.match(/^title: "(.+)"$/m);
+      const titleMatch = content.match(/^title:\s*"?([^"\r\n]+)"?\s*$/m);
       const featuredMatch = content.match(/^featured: (true|false)/m);
       
       return {
-        title: titleMatch ? titleMatch[1] : 'Untitled',
+        title: titleMatch ? titleMatch[1].trim() : 'Untitled',
         slug: file.replace('.md', ''),
         featured: featuredMatch ? featuredMatch[1] === 'true' : false
       };

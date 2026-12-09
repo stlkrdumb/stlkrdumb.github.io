@@ -105,6 +105,16 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const projects = await contentService.listWork();
         return { content: [{ type: 'text', text: JSON.stringify(projects) }] };
       }
+      case 'update_writing': {
+        const { slug, title, content } = args as { slug: string; title?: string; content?: string };
+        const filepath = contentService.updateWriting(slug, { title, content });
+        return { content: [{ type: 'text', text: `Updated: ${filepath}` }] };
+      }
+      case 'update_work': {
+        const { slug, title, content } = args as { slug: string; title?: string; content?: string };
+        const filepath = contentService.updateWork(slug, { title, content });
+        return { content: [{ type: 'text', text: `Updated: ${filepath}` }] };
+      }
       default:
         throw new Error(`Unknown tool: ${name}`);
     }
